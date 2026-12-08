@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/tpnx/FFR_EnemyScaling/compare/v1.0.2...v1.0.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* normal enemies above level 70 are no longer far too strong ([#15](https://github.com/tpnx/FFR_EnemyScaling/issues/15)) ([00a922d](https://github.com/tpnx/FFR_EnemyScaling/commit/00a922d67e51144d9b8b71fdf95fd47e9116a7c2))
+
 ## [1.0.2](https://github.com/tpnx/FFR_EnemyScaling/compare/v1.0.1...v1.0.2) (2026-12-05)
 
 
