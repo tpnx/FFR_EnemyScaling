@@ -57,7 +57,7 @@ To uninstall, remove the mod in Vortex or delete the folder. Nothing is written 
 
 - **Rows:** enemies come from the game's unit table `DT_UnitParameter`. On the map, the plugin rewrites the rows of enemies (category 2) and bosses (category 3 or `IsBoss`) in memory. A battle copies its enemies' rows when it starts. The original values are kept, so every change can be undone.
 - **Party level:** `CPP_BFL_SaveDataParty.GetPartyUnitIdFromIndex` and `CPP_BFL_Unit.GetPlayableUnitLevel`.
-- **Curves:** `curves.lua` holds the typical stat per level 1–99, fitted from all enemy rows of the game (`tools/curves.pl`, robust piecewise-linear fit of the log of each stat over level).
+- **Curves:** `curves.lua` holds the typical stat per level 1–99, fitted from all enemy rows of the game (`tools/curves.pl`, robust piecewise-linear fit of the log of each stat over level). Normal enemies only exist up to level 70; above that their stats grow at most as fast as the heroes'.
 - **Excluded fights:** found in `DT_BattleGroup`: groups 700–799 (700 years ago), 9700–9799 (Colosseum ranks), the Colosseum's boss events, fights whose lose event is the same as their win event, and any fight on a Colosseum map. Enemies that appear only in such fights are never scaled. When such a fight starts with enemies it shares with other fights, all rows go back to the game's values for that battle (`CPP_BFL_Battle.GetEncountBattleGroupdId`).
 
 ## Known limitations
