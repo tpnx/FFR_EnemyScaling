@@ -3,6 +3,9 @@
 use strict; use warnings;
 my @F=qw(ID Category Level IsBoss MaxHitPoint MaxBreakPoint Attack Defence Intelligence Mind Agility Divine Experience Money);
 my @STATS=qw(MaxHitPoint MaxBreakPoint Attack Defence Intelligence Mind Agility Experience Money);
+# the heroes' growth from level 70 to 99 (all eight, summed level-up gains); the break gauge grows like Attack
+my %HERO=(MaxHitPoint=>1.363, MaxBreakPoint=>1.237, Attack=>1.237, Defence=>1.202, Intelligence=>1.401,
+  Mind=>1.436, Agility=>1.394);
 my %rows;
 open my $fh,'<:encoding(UTF-8)',$ARGV[0] or die;
 while(<$fh>){chomp; my @c=split /\t/; next if @c<14 || $c[0]!~/^\d+$/; my %r; @r{@F}=@c[0..13];
@@ -32,6 +35,11 @@ for my $k (qw(normal boss)) {
     my @v; my $prev; my $prevL;
     for my $L (1..99) { my $x=$basis->($L); my $y=0; $y+=$beta[$_]*$x->[$_] for 0..$m-1;
       $y = $prev if defined $prev && $y < $prev; $prev=$y; push @v, sprintf("%.4g", exp($y)); }
+    # above the highest level with data a stat grows at most as fast as the heroes' (bosses have data up to 99)
+    if ($HERO{$s} && $maxL >= 70 && $maxL < 99) {
+      for my $L ($maxL+1..99) { my $cap = $v[$maxL-1] * (1 + ($HERO{$s}-1) * ($L-$maxL) / 29);
+        $v[$L-1] = sprintf("%.4g", $cap) if $v[$L-1] > $cap; }
+    }
     print "    $s = { ".join(", ",@v)." },\n";
   }
   print "}\n";
