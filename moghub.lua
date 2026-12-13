@@ -3,7 +3,7 @@
 
     Every enemy below the party's level is raised to it; enemies at or above it stay as they are. Party level =
     highest, average or lowest level of the current party, plus an offset. Normal enemies and bosses can be
-    switched separately. A raised enemy's stats (and EXP / Gil, if chosen) are multiplied by curve[new] /
+    switched separately and have their own offset. A raised enemy's stats (and EXP / Gil, if chosen) are multiplied by curve[new] /
     curve[old], the typical stat of a vanilla enemy at that level (curves.lua, separate for normal enemies and
     bosses), so an enemy that was tough for its level stays tough for its new one.
 
@@ -35,8 +35,10 @@ local cfg = mod:settings{
     { key = "Basis", label = "Party level", type = "choice", default = HIGHEST,
       choices = { { HIGHEST, "Highest" }, { AVERAGE, "Average" }, { LOWEST, "Lowest" } },
       help = "Which level of the current party the enemies are raised to." },
-    { key = "Offset", label = "Level offset", type = "number", min = -5, max = 10, step = 1, default = 0, format = "%+g",
-      help = "Added to the party level: +3 keeps every enemy at least 3 levels above you." },
+    { key = "Offset", label = "Level offset (normal)", type = "number", min = -5, max = 10, step = 1, default = 0, format = "%+g",
+      help = "Added to the party level for normal enemies: +3 keeps them at least 3 levels above you." },
+    { key = "BossOffset", label = "Level offset (bosses)", type = "number", min = -5, max = 10, step = 1, default = 0, format = "%+g",
+      help = "Added to the party level for bosses: +3 keeps them at least 3 levels above you." },
     { key = "Rewards", label = "Scale EXP and Gil", type = "toggle", default = true,
       help = "A raised enemy also gives the EXP and Gil of its new level. Item drops stay the same." },
 }
@@ -141,7 +143,7 @@ local function partyLevels()
     return levels
 end
 
-local function targetLevel(levels)
+local function partyLevel(levels)
     local lv
     if cfg.Basis == AVERAGE then
         local sum = 0
@@ -153,7 +155,13 @@ local function targetLevel(levels)
             if (cfg.Basis == LOWEST and l < lv) or (cfg.Basis ~= LOWEST and l > lv) then lv = l end
         end
     end
-    return math.max(1, math.min(MAX_LEVEL, lv + math.floor(cfg.Offset)))
+    return lv
+end
+
+local function targetLevels(levels)
+    local lv = partyLevel(levels)
+    local function add(offset) return math.max(1, math.min(MAX_LEVEL, lv + math.floor(offset))) end
+    return { normal = add(cfg.Offset), boss = add(cfg.BossOffset) }
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -168,9 +176,9 @@ local function scaled(v, l0, l, curve)
     return math.max(1, math.min(2147483647, v * curve[l] / curve[l0]))
 end
 
--- target nil: every row back to the game's values
-local function apply(target, force)
-    local state = target and table.concat({ target, tostring(cfg.Normal), tostring(cfg.Bosses), tostring(cfg.Rewards) }, "|") or "vanilla"
+-- targets nil: every row back to the game's values
+local function apply(targets, force)
+    local state = targets and table.concat({ targets.normal, targets.boss, tostring(cfg.Normal), tostring(cfg.Bosses), tostring(cfg.Rewards) }, "|") or "vanilla"
     if force then patch:invalidate() end
     local raised, normal, boss, example = 0, 0, 0, nil
     local ran = patch:apply(STRUCT, state, function(row, orig)
@@ -179,6 +187,7 @@ local function apply(target, force)
         local id, l0 = orig("ID"), orig("Level")
         local isBoss = cat == BOSS or orig("IsBoss") == true
         local l = l0
+        local target = targets and targets[isBoss and "boss" or "normal"]
         if target and l0 < target and not (groups and groups.fixed[id]) and (isBoss and cfg.Bosses or not isBoss and cfg.Normal) then
             l = target
         end
@@ -197,8 +206,8 @@ local function apply(target, force)
         end
     end)
     if ran then
-        if target then
-            mod:log("target Lv %d: %d enemies raised (%d normal, %d bosses)%s", target, raised, normal, boss,
+        if targets then
+            mod:log("target Lv %d normal, %d bosses: %d enemies raised (%d normal, %d bosses)%s", targets.normal, targets.boss, raised, normal, boss,
                 example and string.format(", e.g. unit %d Lv %d -> %d, HP %d -> %d", example[1], example[3], example[4], example[2], example[5]) or "")
         else
             mod:log("all enemies back to the game's values")
@@ -231,7 +240,7 @@ local function update(force)
     if not (cfg.Normal or cfg.Bosses) then return apply(nil, force) end
     local levels = partyLevels()
     if not levels then return false end
-    return apply(targetLevel(levels), force)
+    return apply(targetLevels(levels), force)
 end
 
 local function updateSoon(delay, force)
@@ -292,5 +301,5 @@ mod:onToggle(function(on)
     updateSoon(200, true)
 end)
 
-mod:log("v%s ready: normal %s, bosses %s, basis %s, offset %+d, rewards %s", mod.version, tostring(cfg.Normal),
-    tostring(cfg.Bosses), tostring(cfg.Basis), math.floor(cfg.Offset), tostring(cfg.Rewards))
+mod:log("v%s ready: normal %s, bosses %s, basis %s, offset %+d, boss offset %+d, rewards %s", mod.version, tostring(cfg.Normal),
+    tostring(cfg.Bosses), tostring(cfg.Basis), math.floor(cfg.Offset), math.floor(cfg.BossOffset), tostring(cfg.Rewards))
