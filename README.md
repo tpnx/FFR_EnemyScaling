@@ -15,7 +15,8 @@ No area becomes trivial. Every enemy and boss below your party's level is raised
 | **Scale normal enemies** | Normal enemies below the party level are raised to it. | On |
 | **Scale bosses** | Bosses below the party level are raised to it: story and side bosses, strong foes, summons, the 12 Arms, Gilgamesh, Sephiroth, Ultima Weapon and the other superbosses. | On |
 | **Party level** | The level enemies are raised to: the **highest**, **average** or **lowest** level of the current party. | Highest |
-| **Level offset** | Added to the party level, from −5 to +10. With +3, every enemy is at least 3 levels above you. | 0 |
+| **Level offset (normal)** | Added to the party level for normal enemies, from −5 to +10. With +3, they are at least 3 levels above you. | 0 |
+| **Level offset (bosses)** | The same for bosses, set separately. | 0 |
 | **Scale EXP and Gil** | A raised enemy also gives the EXP and Gil of its new level. Item drops stay the same. | On |
 
 - Enemies are only ever raised, never lowered.
