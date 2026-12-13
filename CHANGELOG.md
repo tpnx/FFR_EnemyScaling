@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/tpnx/FFR_EnemyScaling/compare/v1.0.3...v1.1.0) (2026-12-13)
+
+
+### Features
+
+* separate level offset for normal enemies and bosses ([#18](https://github.com/tpnx/FFR_EnemyScaling/issues/18)) ([3096011](https://github.com/tpnx/FFR_EnemyScaling/commit/3096011b8d75441ce2b1aef8c297146d64e4c08c))
+
 ## [1.0.3](https://github.com/tpnx/FFR_EnemyScaling/compare/v1.0.2...v1.0.3) (2026-12-08)
 
 
